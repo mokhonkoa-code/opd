@@ -80,7 +80,7 @@ body.home{background-color:var(--bg);background-image:radial-gradient(circle at 
    <li><b>3</b><span>Робота йде на весь екран. Перехід в іншу вкладку чи програму, вихід із повного екрана або перезавантаження сторінки — це вихід. Кожен вихід фіксується з часом і бачить викладач. <b>За кожен вихід оцінку буде знижено</b> (крім паузи через повітряну тривогу). Після п’ятого виходу робота завершується автоматично. Кнопкою «Назад» у браузері не користуйтеся.</span></li>
    <li><b>4</b><span>Повітряна тривога: натисніть червону кнопку вгорі — таймер зупиниться. Пауза через тривогу — не вихід. Після повернення ви отримаєте інший варіант поточного завдання з повним часом на нього.</span></li>
    <li><b>5</b><span><b>Пишіть з комп’ютера.</b> На телефоні вхідний дзвінок, сповіщення, перехід у месенджер або блокування екрана зараховуються як вихід, а писати обґрунтування незручно.</span></li>
-   <li><b>6</b><span>Наприкінці ви отримаєте код результату. Скопіюйте його і вставте в таблицю, посилання на яку буде на останньому екрані.</span></li>
+   <li><b>6</b><span>Наприкінці ви отримаєте код результату. Завантажте його файлом і надішліть <b>особисто викладачу в Telegram</b>.</span></li>
   </ul>
   <label class="f" for="nm">Прізвище та ім’я</label><input type="text" id="nm" autocomplete="off">
   <label class="f" for="gr">Група</label><input type="text" id="gr" autocomplete="off">
@@ -188,7 +188,6 @@ function altSet(c){
 
 const $=id=>document.getElementById(id);
 const K='opdzal1',QT=45000,OT=300000,CT=1500000,MAXEX=5,NQ=TB.length,NO=OB.length,LAST=NQ+NO;
-const SHEET='https://docs.google.com/spreadsheets/d/1dRJmjItgMr9PYDh3NnyB-SOl3BzM8TWEbc5cp8FhrBw/edit?usp=sharing';
 let S=null,away=false,ignFS=false,unl=false;
 const working=()=>S&&S.ph==='W';
 window.addEventListener('beforeunload',e=>{unl=true;if(working()){e.preventDefault();e.returnValue=''}});
@@ -307,11 +306,16 @@ function finish(r){
 }
 function renderFin(){
  show('fin');
+ const fn=('Залік_ОПД_'+S.n+'_'+S.g).replace(/[^\p{L}\p{N}_-]+/gu,'_')+'.txt';
  $('fin').innerHTML=`<h1>Роботу завершено</h1>${S.fin==='exits'?'<p><b>Роботу завершено автоматично після п’ятого виходу.</b></p>':''}
- <p><b>Скопіюйте код результату і вставте його в таблицю</b> у колонку «КОД» навпроти свого ПІБ. Код довгий — копіюйте кнопкою.</p>
- <div class="code" id="code" style="max-height:180px;overflow:auto">${S.code}</div><div class="row"><button class="btn acc" id="cp">Скопіювати код</button><a class="btn" href="${SHEET}" target="_blank" rel="noopener">Відкрити таблицю для кодів</a><span class="small muted" id="cpm"></span></div>
- <p class="small muted">Таблиця відкриється в новій вкладці; робота вже здана, тому вихід не фіксується. Не закривайте цю сторінку, доки не вставите код.</p>
- <p class="small muted">${esc(S.n)}, ${esc(S.g)} · завершено о ${fmtT(S.t1)}</p>`;
+ <p><b>Надішліть код результату особисто викладачу в Telegram.</b></p>
+ <ol><li>Натисніть <b>«Завантажити код файлом»</b> — збережеться файл <code>${esc(fn)}</code>.</li>
+ <li>У Telegram відкрийте чат із викладачем, натисніть скріпку, оберіть «Файл» і надішліть цей файл. Нічого в ньому не змінюйте.</li></ol>
+ <p class="small muted">Файлом надійніше: довгий код Telegram розбиває на кілька повідомлень, і він псується. Якщо файл не вдається надіслати, скопіюйте код кнопкою і надішліть текстом.</p>
+ <div class="row"><button class="btn acc" id="dl">Завантажити код файлом</button><button class="btn" id="cp">Скопіювати код</button><span class="small muted" id="cpm"></span></div>
+ <div class="code" id="code" style="max-height:140px;overflow:auto">${S.code}</div>
+ <p class="small muted">Робота вже здана, тому перехід у Telegram не фіксується. Не закривайте цю сторінку, доки не надішлете код. ${esc(S.n)}, ${esc(S.g)} · завершено о ${fmtT(S.t1)}</p>`;
+ $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([S.n+' · '+S.g+'\n'+S.code+'\n'],{type:'text/plain;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();$('cpm').textContent='Файл збережено в «Завантаження».'};
  $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.code).then(()=>$('cpm').textContent='Скопійовано.',()=>$('cpm').textContent='Виділіть код і скопіюйте вручну.')};
 }
 /* ---------- таймер ---------- */
